@@ -15,4 +15,7 @@ Its intended research uses include regional climate modelling, atmospheric-proce
 ## Current status
 The modernization branch introduces an initial station/observation schema, admin management and a read-only dashboard. This remains a software prototype: no station deployment, live feed or operational service is claimed.
 
-AI-MET is a separate research initiative and is not part of OAU-MAT's software scope. See OAUMET/OAUMET/README.md for setup instructions.
+## Related but independent initiative: AI-MET
+AI-MET is maintained in its own repository: [trinitysege/AI-MET](https://github.com/trinitysege/AI-MET). It focuses on micrometeorological observations, land–atmosphere energy and mass exchange, environmental instrumentation, AI-assisted analysis and precision-agriculture research. It is a separate independent initiative, not a module or subproject of OAU-MAT.
+
+See [OAUMET/OAUMET/README.md](OAUMET/OAUMET/README.md) for OAU-MAT setup instructions.
