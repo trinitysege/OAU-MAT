@@ -75,7 +75,7 @@ def receive_observations(request):
             **values,
         )
         try:
-            item.full_clean()
+            item.full_clean(validate_unique=False, validate_constraints=False)
         except Exception as exc:
             return JsonResponse({"error": f"Observation {index} failed validation: {exc}"}, status=400)
         key = observed_at.isoformat()
