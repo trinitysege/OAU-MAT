@@ -81,3 +81,77 @@ class StationAndObservationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/csv", response["Content-Type"])
         self.assertIn("station_code", response.content.decode("utf-8-sig"))
+
+
+
+class StationTelemetryAPITests(TestCase):
+    def setUp(self):
+        import hashlib
+        self.station = Station.objects.create(
+            code="OAU-TLM-01", name="Telemetry Test Station",
+            latitude=Decimal("7.520000"), longitude=Decimal("4.520000"),
+            status=Station.Status.ACTIVE,
+            api_token_hash=hashlib.sha256(b"test-device-secret").hexdigest(),
+        )
+        self.headers = {
+            "HTTP_X_STATION_CODE": "OAU-TLM-01",
+            "HTTP_X_STATION_TOKEN": "test-device-secret",
+        }
+
+    def post_batch(self, rows, **headers):
+        import json
+        return self.client.post(
+            "/api/v1/observations/",
+            data=json.dumps({"observations": rows}),
+            content_type="application/json",
+            **(headers or self.headers),
+        )
+
+    def test_unauthenticated_station_is_rejected(self):
+        response = self.client.post(
+            "/api/v1/observations/",
+            data='{"observations":[{"observed_at":"2026-12-17T10:00:00+01:00"}]}',
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_authenticated_device_posts_observations(self):
+        response = self.post_batch([{
+            "observed_at": "2026-12-17T10:00:00+01:00",
+            "air_temperature_c": 31.1,
+            "relative_humidity_pct": 70,
+            "wind_speed_m_s": 2.5,
+            "wind_direction_deg": 180,
+            "atmospheric_pressure_hpa": 1008,
+            "rainfall_mm": 0,
+            "solar_radiation_w_m2": 500,
+            "source_reference": "sensor-packet-001",
+        }])
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["created"], 1)
+        self.assertEqual(Observation.objects.filter(station=self.station).count(), 1)
+        self.station.refresh_from_db()
+        self.assertIsNotNone(self.station.last_seen_at)
+
+    def test_retried_timestamp_is_skipped_idempotently(self):
+        row = {"observed_at": "2026-12-17T10:00:00+01:00", "air_temperature_c": 31.1}
+        self.assertEqual(self.post_batch([row]).status_code, 201)
+        response = self.post_batch([row])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["duplicates_skipped"], 1)
+        self.assertEqual(Observation.objects.filter(station=self.station).count(), 1)
+
+    def test_invalid_batch_is_rejected_without_partial_data(self):
+        rows = [
+            {"observed_at": "2026-12-17T10:00:00+01:00", "air_temperature_c": 30},
+            {"observed_at": "2026-12-17T10:01:00+01:00", "relative_humidity_pct": 150},
+        ]
+        response = self.post_batch(rows)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Observation.objects.filter(station=self.station).count(), 0)
+
+    def test_inactive_station_cannot_send(self):
+        self.station.status = Station.Status.INACTIVE
+        self.station.save()
+        response = self.post_batch([{"observed_at": "2026-12-17T10:00:00+01:00"}])
+        self.assertEqual(response.status_code, 401)
