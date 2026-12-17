@@ -1,18 +1,13 @@
-"""
-Definition of forms.
-"""
-
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
-from django.utils.translation import ugettext_lazy as _
 
-class BootstrapAuthenticationForm(AuthenticationForm):
-    """Authentication form which uses boostrap CSS."""
-    username = forms.CharField(max_length=254,
-                               widget=forms.TextInput({
-                                   'class': 'form-control',
-                                   'placeholder': 'User name'}))
-    password = forms.CharField(label=_("Password"),
-                               widget=forms.PasswordInput({
-                                   'class': 'form-control',
-                                   'placeholder':'Password'}))
+
+class ObservationCSVUploadForm(forms.Form):
+    file = forms.FileField(help_text="Upload a UTF-8 CSV file using the documented OAU-MAT observation columns.")
+
+    def clean_file(self):
+        uploaded = self.cleaned_data["file"]
+        if not uploaded.name.lower().endswith(".csv"):
+            raise forms.ValidationError("Please upload a .csv file.")
+        if uploaded.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("The CSV file must be no larger than 5 MB.")
+        return uploaded
