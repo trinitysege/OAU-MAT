@@ -1,11 +1,21 @@
 # OAU-MAT
-A Near Real-Time Meteorological Data Depository for Atmospheric Research in Africa
+## Obafemi Awolowo University Meteorological Data Depository
 
-Executive Summary:
-This project is aimed at the development of a remotely accessible meteorological data
-depository from an online server located at Obafemi Awolowo University (OAU). Using
-resources based on existing RENs this facility will allow researchers anywhere in the world
-to download reliable atmospheric data (in near real-time) from an array of low-cost automatic
-(and autonomous) weather stations to be deployed across Nigeria. This online database will
-be useful for the study of the atmospheric phenomena (regional climate modelling, aerosol
-loading and pollution, etc.).
+OAU-MAT is a research-oriented initiative to develop a remotely accessible meteorological data repository for collecting, organising, preserving and providing access to atmospheric observations from automatic weather stations deployed across Nigeria.
+
+Its intended research uses include regional climate modelling, atmospheric-process studies, aerosol loading, pollution analysis and related environmental research.
+
+## Project direction
+1. Station registry and metadata.
+2. Timestamped meteorological observation management.
+3. Measurement validation and quality flags.
+4. Research access to preserved observations.
+5. Traceability of station metadata and observation records.
+
+## Current status
+The modernization branch introduces an initial station/observation schema, admin management and a read-only dashboard. This remains a software prototype: no station deployment, live feed or operational service is claimed.
+
+## Related but independent initiative: AI-MET
+AI-MET is maintained in its own repository: [trinitysege/AI-MET](https://github.com/trinitysege/AI-MET). It focuses on micrometeorological observations, land–atmosphere energy and mass exchange, environmental instrumentation, AI-assisted analysis and precision-agriculture research. It is a separate independent initiative, not a module or subproject of OAU-MAT.
+
+See [OAUMET/OAUMET/README.md](OAUMET/OAUMET/README.md) for OAU-MAT setup instructions.
