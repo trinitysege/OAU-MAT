@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
@@ -56,7 +56,7 @@ def receive_observations(request):
             return JsonResponse({"error": f"Observation {index}: invalid observed_at timestamp."}, status=400)
         if timezone.is_naive(observed_at):
             return JsonResponse({"error": f"Observation {index}: timestamp must include timezone."}, status=400)
-        if observed_at > timezone.now() + timezone.timedelta(minutes=10):
+        if observed_at > timezone.now() + timedelta(minutes=10):
             return JsonResponse({"error": f"Observation {index}: timestamp is too far in the future."}, status=400)
 
         values = {}
