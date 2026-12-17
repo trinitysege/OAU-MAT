@@ -69,7 +69,7 @@ class StationAndObservationTests(TestCase):
             "UNKNOWN,2026-12-17T09:00:00+01:00,30.2,75,2.1,180,1008,0,450,valid,test\n"
         )
         response = self.client.post("/observations/import/", {
-            "file": io.BytesIO(payload.encode("utf-8")),
+            "file": SimpleUploadedFile("observations.csv", payload.encode("utf-8"), content_type="text/csv"),
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Observation.objects.count(), 0)
