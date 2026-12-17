@@ -63,6 +63,66 @@ The migration history is intended for a fresh database. Initialise it with pytho
 
 GitHub Actions runs these checks on pushes and pull requests to master.
 
+
+## Automated station-to-server telemetry (API v1)
+
+Active stations can submit JSON observation batches over HTTPS to:
+
+    POST /api/v1/observations/
+
+Each station uses its own token. Provision a token from the project directory after registering and activating the station in Django admin:
+
+    python manage.py create_station_token OAU-001
+
+The command prints a high-entropy token once. Store it securely on the device or its secret store; the database stores only a SHA-256 token hash. Running the command again rotates/replaces that station's token. Never commit tokens or send them over plain HTTP.
+
+Required request headers:
+
+    Content-Type: application/json
+    X-Station-Code: OAU-001
+    X-Station-Token: <station-secret>
+
+Example request body:
+
+    {
+      "observations": [
+        {
+          "observed_at": "2026-12-17T10:00:00+01:00",
+          "air_temperature_c": 31.1,
+          "relative_humidity_pct": 70,
+          "wind_speed_m_s": 2.5,
+          "wind_direction_deg": 180,
+          "atmospheric_pressure_hpa": 1008,
+          "rainfall_mm": 0,
+          "solar_radiation_w_m2": 500,
+          "source_reference": "packet-0001"
+        }
+      ]
+    }
+
+The timestamp must be ISO-8601 with an explicit timezone. Measurements are numeric or null. Accepted measurement keys are air_temperature_c, relative_humidity_pct, wind_speed_m_s, wind_direction_deg, atmospheric_pressure_hpa, rainfall_mm and solar_radiation_w_m2. Optional source_reference identifies the source packet. A batch may contain up to 500 observations and request bodies are capped at 1 MB.
+
+Successful responses report received, created and duplicate-skipped counts. Retrying the same station/timestamp batch is safe: existing timestamp records are skipped rather than overwritten. The entire batch is validated before database writes; invalid input returns a 4xx response. Inactive stations and invalid credentials are rejected. Station last_seen_at is updated after an authenticated valid ingestion.
+
+## Station-side sender helper
+
+The project includes app/telemetry_client.py as a small Python HTTPS sender helper for a station gateway or logger. Example:
+
+    set OAUMAT_SERVER_URL=https://your-host.example
+    set OAUMAT_STATION_CODE=OAU-001
+    set OAUMAT_STATION_TOKEN=your-device-token
+    python app/telemetry_client.py --file sample_batch.json
+
+The calling sensor application should persist readings locally until the server confirms receipt and retry transient connection failures with exponential backoff. The helper is a transport example; it does not itself interface with a sensor, guarantee durable local buffering, or schedule automatic collection/transmission.
+
+## Telemetry endpoint limits and operational prerequisites
+
+- Use HTTPS in deployment; the client refuses non-HTTPS URLs.
+- Provision one unique token per station and rotate by rerunning the token command.
+- Keep Django and the database behind supported hosting, monitoring and backup operations.
+- Consider reverse-proxy rate limiting, ingestion metrics, alerting, token revocation UI, and audit logging before public production use.
+- This API receives software-generated readings; physical station sensors, calibration, gateway hardware and field connectivity still need to be built and validated.
+
 ## Next engineering milestones
 
 1. Define sensor-specific ingestion adapters and authenticated device credentials.
