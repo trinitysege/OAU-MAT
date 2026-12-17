@@ -1,33 +1,6 @@
-{% extends "app/layout.html" %}
-
-{% block content %}
-
-<div class="jumbotron">
-    <h1>Django</h1>
-    <p class="lead">Django is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-    <p><a href="https://www.djangoproject.com/" class="btn btn-primary btn-large">Learn more &raquo;</a></p>
-</div>
-
-<div class="row">
-    <div class="col-md-4">
-        <h2>Getting started</h2>
-        <p>
-            Django gives you a powerful, patterns-based way to build dynamic websites that
-            enables a clean separation of concerns and gives you full control over markup
-            for enjoyable, agile development.
-        </p>
-        <p><a class="btn btn-default" href="http://www.djangobook.com/en/2.0/index.html">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Get more libraries</h2>
-        <p>The Python Package Index is a repository of software for the Python programming language.</p>
-        <p><a class="btn btn-default" href="https://pypi.python.org/pypi">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Microsoft Azure</h2>
-        <p>You can easily publish to Microsoft Azure using Python Tools for Visual Studio. Find out how you can host your application using a free trial today.</p>
-        <p><a class="btn btn-default" href="http://azure.microsoft.com">Learn more &raquo;</a></p>
-    </div>
-</div>
-
-{% endblock %}
+{% extends "app/layout.html" %}{% block content %}
+<p class="muted">Atmospheric research data infrastructure</p><h1>Obafemi Awolowo University Meteorological Data Depository</h1>
+<p>OAU-MAT is a research-oriented platform concept for collecting, organising, preserving and providing access to meteorological observations from automatic weather stations across Nigeria.</p>
+<p class="muted">This is an evolving software prototype. Live station feeds and operational deployments are not implied by this dashboard.</p>
+<div class="grid"><div class="metric">Registered stations<strong>{{ station_count }}</strong></div><div class="metric">Active stations<strong>{{ active_station_count }}</strong></div><div class="metric">Stored observations<strong>{{ observation_count }}</strong></div></div>
+<section class="panel"><h2>Latest atmospheric observations</h2>{% if latest_observations %}<table><thead><tr><th>Station</th><th>Observed (UTC)</th><th>Temperature</th><th>Humidity</th><th>Quality</th></tr></thead><tbody>{% for item in latest_observations %}<tr><td><a href="{% url 'station-detail' item.station.pk %}">{{ item.station.code }}</a></td><td>{{ item.observed_at|date:"Y-m-d H:i" }}</td><td>{{ item.air_temperature_c|default:"—" }}</td><td>{{ item.relative_humidity_pct|default:"—" }}</td><td>{{ item.get_quality_flag_display }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No observations have been entered yet. Register stations and observations in the administration area.</p>{% endif %}</section>{% endblock %}
