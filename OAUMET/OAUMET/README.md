@@ -12,7 +12,7 @@ OAU-MAT is a research-oriented platform being developed to collect, organise, pr
 - Staff-only CSV export for research data handling.
 - Read-only public station catalogue and station observation pages.
 
-This is a functional software MVP, not yet a live meteorological network. No station hardware, telemetry transport, automatic sensor ingestion, production hosting, institutional approval or operational service is claimed.
+This is a functional software MVP with an authenticated telemetry API and a station-side gateway program for sensor-adapter collection, durable local buffering and automatic retry. It is not yet a live meteorological network: physical sensor integration, calibration, field testing, production hosting and institutional approval are not claimed.
 
 ## Requirements
 
@@ -113,7 +113,7 @@ The project includes app/telemetry_client.py as a small Python HTTPS sender help
     set OAUMAT_STATION_TOKEN=your-device-token
     python app/telemetry_client.py --file sample_batch.json
 
-The calling sensor application should persist readings locally until the server confirms receipt and retry transient connection failures with exponential backoff. The helper is a transport example; it does not itself interface with a sensor, guarantee durable local buffering, or schedule automatic collection/transmission.
+For a complete station-side program with persistent SQLite buffering, scheduled collection and automatic retry, see [Station Gateway documentation](gateway/README.md) and run `python station_gateway.py`. The sender helper remains a minimal transport utility; the gateway deletes queued records only after the API confirms acceptance.
 
 ## Telemetry endpoint limits and operational prerequisites
 
