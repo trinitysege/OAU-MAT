@@ -20,7 +20,7 @@ class Station(models.Model):
 
     class Meta:
         ordering = ["name"]
-        indexes = [models.Index(fields=["status", "code"])]
+        indexes = [models.Index(fields=["status", "code"], name="app_station_status_code_idx")]
 
     def __str__(self):
         return f"{self.code} — {self.name}"
@@ -49,7 +49,7 @@ class Observation(models.Model):
     class Meta:
         ordering = ["-observed_at"]
         constraints = [models.UniqueConstraint(fields=["station", "observed_at"], name="unique_station_observation_time")]
-        indexes = [models.Index(fields=["station", "-observed_at"]), models.Index(fields=["quality_flag", "-observed_at"])]
+        indexes = [models.Index(fields=["station", "-observed_at"], name="app_observ_station_time_idx"), models.Index(fields=["quality_flag", "-observed_at"], name="app_observ_quality_time_idx")]
 
     def __str__(self):
         return f"{self.station.code} @ {self.observed_at:%Y-%m-%d %H:%M %Z}"
