@@ -15,6 +15,8 @@ class Station(models.Model):
     longitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-180), MaxValueValidator(180)])
     elevation_m = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.INACTIVE)
+    api_token_hash = models.CharField(max_length=64, blank=True, editable=False)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -41,7 +43,7 @@ class Observation(models.Model):
     wind_direction_deg = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(360)])
     atmospheric_pressure_hpa = models.FloatField(null=True, blank=True, validators=[MinValueValidator(300), MaxValueValidator(1200)])
     rainfall_mm = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(2000)])
-    solar_radiation_w_m2 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(2000)])
+    solar_radiation_w_m2 = models.FloatField(null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidatorValidator(2000)])
     quality_flag = models.CharField(max_length=12, choices=QualityFlag.choices, default=QualityFlag.UNCHECKED)
     source_reference = models.CharField(max_length=120, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
