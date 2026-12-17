@@ -1,0 +1,15 @@
+{% extends "app/layout.html" %}
+{% block content %}
+<h1>Import observations</h1>
+<p>Upload a CSV containing observations for stations already registered in OAU-MAT. Imports are restricted to authenticated staff users.</p>
+{% if messages %}{% for message in messages %}<p class="panel">{{ message }}</p>{% endfor %}{% endif %}
+<form method="post" enctype="multipart/form-data" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Validate and import CSV</button>
+</form>
+<h2>Required CSV columns</h2>
+<p class="muted">The file must include all columns below. Leave unavailable measurements blank. Timestamps must include a timezone.</p>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ csv_fields|join:"," }}</pre>
+<p><a href="{% url 'observation-export' %}">Download observation export (CSV)</a></p>
+{% endblock %}
