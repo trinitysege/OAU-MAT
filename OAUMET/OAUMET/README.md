@@ -1,30 +1,72 @@
 # OAU-MAT — Obafemi Awolowo University Meteorological Data Depository
 
-OAU-MAT is a research-oriented project intended to collect, organise, preserve and provide access to atmospheric observations from automatic weather stations across Nigeria.
+OAU-MAT is a research-oriented platform being developed to collect, organise, preserve and provide access to atmospheric observations from automatic weather stations across Nigeria.
 
-## Prototype status
-The modernised Django prototype introduces station and observation records, an admin interface and read-only station pages. It does not claim that stations are deployed, live telemetry is connected, or the service is operational.
+## Implemented prototype capabilities
 
-## Features
-- Station code, name, location, coordinates, elevation and status.
-- Timestamped measurements for selected meteorological variables.
-- Basic measurement validators and explicit quality flags.
-- Admin management and station/observation views.
+- Station registry with unique station codes, coordinates, elevation and operational status.
+- Timestamped observations for temperature, humidity, wind, pressure, rainfall and solar radiation.
+- Measurement validation, explicit quality flags and duplicate station/timestamp protection.
+- Django administration for managing station metadata and observations.
+- Staff-only CSV observation import with row validation and all-or-nothing database writes.
+- Staff-only CSV export for research data handling.
+- Read-only public station catalogue and station observation pages.
 
-## Local setup
-Requires Python 3.10+.
+This is a functional software MVP, not yet a live meteorological network. No station hardware, telemetry transport, automatic sensor ingestion, production hosting, institutional approval or operational service is claimed.
+
+## Requirements
+
+- Python 3.10+
+- Django 5.2 LTS
+- SQLite by default; PostgreSQL can be configured through environment variables.
+
+## Local installation
+
+From this directory:
 
     python -m venv .venv
     # Windows: .venv\Scripts\activate
     # macOS/Linux: source .venv/bin/activate
-    pip install -r requirements.txt
+    python -m pip install -r requirements.txt
+    python manage.py check
     python manage.py migrate
     python manage.py createsuperuser
     python manage.py runserver
 
-Set DJANGO_SECRET_KEY, DJANGO_DEBUG=false and DJANGO_ALLOWED_HOSTS for deployment. The fallback key is development-only.
+Open http://127.0.0.1:8000/ for the public site and http://127.0.0.1:8000/admin/ for administration.
 
-Back up any existing db.sqlite3 before migrating. The legacy project has no complete migration history; inspect the existing database first and do not delete historical data to force migrations.
+## Environment configuration
 
-## Next milestones
-Define a station ingestion contract, implement robust CSV/API ingestion and quality-control reports, add controlled research exports, then add deployment monitoring and backups.
+Set a unique DJANGO_SECRET_KEY before deployment. Configure DJANGO_DEBUG=false and DJANGO_ALLOWED_HOSTS as a comma-separated list of actual hostnames. For HTTPS deployments, set DJANGO_SECURE_COOKIES=true.
+
+For PostgreSQL, set DB_ENGINE=django.db.backends.postgresql, DB_NAME, DB_USER, DB_PASSWORD, DB_HOST and DB_PORT. Install psycopg[binary] when using PostgreSQL; SQLite is the default.
+
+## Observation CSV format
+
+The import page is available to authenticated staff users at /observations/import/. Each row must reference an existing station code. observed_at must be ISO-8601 and include a timezone, for example 2026-12-17T09:00:00+01:00 or 2026-12-17T08:00:00Z. Leave unavailable measurements blank.
+
+Required CSV header:
+
+    station_code,observed_at,air_temperature_c,relative_humidity_pct,wind_speed_m_s,wind_direction_deg,atmospheric_pressure_hpa,rainfall_mm,solar_radiation_w_m2,quality_flag,source_reference
+
+Uploads are limited to 5 MB and 10,000 rows. Validation errors reject the entire file; duplicate station/timestamp pairs are not silently overwritten. The staff-only export is /observations/export.csv.
+
+## Fresh database setup
+
+The migration history is intended for a fresh database. Initialise it with python manage.py migrate. Do not use --fake or delete migration records to work around migration errors.
+
+## Testing
+
+    python manage.py makemigrations --check --dry-run
+    python manage.py migrate --plan
+    python manage.py test --verbosity 2
+
+GitHub Actions runs these checks on pushes and pull requests to master.
+
+## Next engineering milestones
+
+1. Define sensor-specific ingestion adapters and authenticated device credentials.
+2. Add automated telemetry transport, retry handling and ingestion monitoring.
+3. Implement scientific quality-control procedures with documented thresholds and provenance.
+4. Add controlled research exports, station uptime monitoring, backups and deployment operations.
+5. Validate measurement traceability and calibration before research-grade use.
